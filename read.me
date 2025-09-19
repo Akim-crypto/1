@@ -1,0 +1,132 @@
+# Books API (Go + Gin)
+
+Простой REST API для управления книгами в библиотеке. Проект учебный, построен по шагам — от минимального сервера до CRUD-операций с книгами.
+
+---
+
+## 🚀 Запуск
+
+1. Установи Go (>= 1.20).
+2. Склонируй репозиторий или скопируй файлы.
+3. Инициализируй модуль (один раз):
+
+   ```bash
+   go mod init booksapi
+   go get github.com/gin-gonic/gin
+   ```
+4. Запусти сервер:
+
+   ```bash
+   go run .
+   ```
+
+Сервер стартует на `http://localhost:8080`.
+
+---
+
+## 📚 Эндпоинты
+
+### Проверка доступности
+
+```
+GET /ping
+```
+
+Ответ: `pong`
+
+### Получить все книги
+
+```
+GET /books
+```
+
+Ответ: JSON-массив всех книг.
+
+### Получить книгу по ID
+
+```
+GET /books/:id
+```
+
+Пример: `/books/2`
+
+### Создать книгу
+
+```
+POST /books
+Content-Type: application/json
+```
+
+Тело:
+
+```json
+{
+  "id": "4",
+  "title": "Hamlet",
+  "author": "William Shakespeare",
+  "quantity": 2
+}
+```
+
+Ответ: созданная книга с кодом `201 Created`.
+
+### Выдать книгу (уменьшить quantity)
+
+```
+PATCH /checkout?id=ID
+```
+
+Пример: `/checkout?id=1`
+
+Ответ: обновлённая книга или ошибка (400/404).
+
+### Вернуть книгу (увеличить quantity)
+
+```
+PATCH /return?id=ID
+```
+
+Пример: `/return?id=1`
+
+Ответ: обновлённая книга или ошибка (400/404).
+
+---
+
+## 🧪 Примеры запросов через curl
+
+```bash
+# Проверка API
+curl -s http://localhost:8080/ping
+
+# Все книги
+curl -s http://localhost:8080/books | jq
+
+# Книга по id
+curl -s http://localhost:8080/books/1 | jq
+
+# Создание книги
+curl -s -X POST http://localhost:8080/books \
+  -H 'Content-Type: application/json' \
+  -d '{"id":"5","title":"1984","author":"George Orwell","quantity":3}' | jq
+
+# Checkout книги
+curl -s -X PATCH 'http://localhost:8080/checkout?id=1' | jq
+
+# Return книги
+curl -s -X PATCH 'http://localhost:8080/return?id=1' | jq
+```
+
+
+## ✅ План улучшений
+
+ Вынести логику в отдельный слой «репозиторий».
+ Добавить мьютекс для потокобезопасности.
+ Перевести маршруты `/checkout` и `/return` на REST-стиль (`/books/:id/checkout`).
+ Добавить `DELETE /books/:id`.
+ Валидация входа (`binding:"required"`).
+ Тесты (`httptest` + `go test -race`).
+ Подключение к БД (например, PostgreSQL).
+
+---
+
+
